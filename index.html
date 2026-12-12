@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名簿アプリ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f3f7fc;color:#24344d;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+header{
+ background:#2675dc;color:white;padding:25px 20px;
+ border-radius:0 0 25px 25px;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:13px;opacity:.85}
+main{padding:20px;max-width:600px;margin:auto}
+input,textarea{
+ width:100%;padding:14px;border:1px solid #dce5f0;
+ border-radius:12px;font-size:16px;background:white;
+ margin:6px 0 13px;
+}
+button{
+ border:0;border-radius:12px;padding:13px 17px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+.primary{background:#2675dc;color:white}
+.secondary{background:#e5efff;color:#2675dc}
+.danger{background:#fff0f0;color:#d33}
+.card{
+ background:white;padding:17px;border-radius:16px;
+ margin:12px 0;box-shadow:0 3px 12px #16365b0b;
+}
+.person{display:flex;align-items:center;gap:13px}
+.avatar{
+ width:48px;height:48px;border-radius:50%;
+ background:#e5efff;color:#2675dc;
+ display:grid;place-items:center;font-size:21px;font-weight:bold;
+ flex-shrink:0;
+}
+.person-info{flex:1;min-width:0}
+.person-info strong{font-size:17px}
+small{color:#8291a5}
+h2{font-size:18px;margin:22px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+.info{
+ display:flex;justify-content:space-between;gap:15px;
+ padding:12px 0;border-bottom:1px solid #edf1f6;
+}
+.info span:first-child{color:#8492a5}
+.info span:last-child{text-align:right;white-space:pre-wrap;overflow-wrap:anywhere}
+.hidden{display:none}
+#empty{text-align:center;color:#8795a8;padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>名簿アプリ</h1>
+<p>NAME DIRECTORY</p>
+</header>
+<main>
+<input id="search" placeholder="名前を検索..." oninput="render()">
+<button class="primary" style="width:100%" onclick="newPerson()">＋ 新しい人を登録</button>
+
+<h2>登録された人</h2>
+<div id="people"></div>
+<div id="empty">まだ登録されていません</div>
+
+<section id="profile" class="hidden">
+<div class="card">
+<div class="person">
+<div class="avatar" id="avatar"></div>
+<div class="person-info">
+<strong id="pname"></strong><br>
+<small>プロフィール</small>
+</div>
+</div>
+<div id="details" style="margin-top:18px"></div>
+<div class="row" style="margin-top:18px">
+<button class="secondary" onclick="editPerson()">編集</button>
+<button class="danger" onclick="deletePerson()">削除</button>
+</div>
+</div>
+</section>
+
+<section id="editor" class="hidden">
+<div class="card">
+<h2 id="formTitle">新しい人を登録</h2>
+<form id="personForm">
+<label>名前 *</label>
+<input id="name" required placeholder="名前を入力">
+<label>クラス・所属</label>
+<input id="group" placeholder="例：1年1組">
+<label>出席番号</label>
+<input id="number" placeholder="例：1番">
+<label>誕生日</label>
+<input id="birthday" type="date">
+<label>部活</label>
+<input id="club" placeholder="例：柔道部">
+<label>趣味</label>
+<input id="hobby" placeholder="例：ゲーム">
+<label>その他の情報</label>
+<textarea id="notes" rows="4" placeholder="自由に情報を入力"></textarea>
+<div class="row">
+<button class="primary" type="submit">保存する</button>
+<button class="secondary" type="button" onclick="closeEditor()">戻る</button>
+</div>
+</form>
+</div>
+</section>
+</main>
+
+<script>
+let people=JSON.parse(localStorage.getItem("meibo_people")||"[]");
+let selected=null;
+let editing=null;
+
+function save(){
+ localStorage.setItem("meibo_people",JSON.stringify(people));
+}
+
+function render(){
+ const list=document.getElementById("people");
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ list.replaceChildren();
+ const filtered=people.filter(p=>p.name.toLowerCase().includes(q));
+ document.getElementById("empty").style.display=filtered.length?"none":"block";
+ filtered.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="card person";
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=p.name.charAt(0);
+  const info=document.createElement("div");
+  info.className="person-info";
+  const name=document.createElement("strong");
+  name.textContent=p.name;
+  const sub=document.createElement("small");
+  sub.textContent=(p.group||"所属未登録")+(p.number?" ・ "+p.number:"");
+  info.append(name,document.createElement("br"),sub);
+  card.append(avatar,info);
+  card.onclick=()=>showProfile(p.id);
+  list.append(card);
+ });
+}
+
+function newPerson(){
+ editing=null;
+ document.getElementById("formTitle").textContent="新しい人を登録";
+ document.getElementById("personForm").reset();
+ document.getElementById("editor").classList.remove("hidden");
+ document.getElementById("profile").classList.add("hidden");
+}
+
+function closeEditor(){
+ document.getElementById("editor").classList.add("hidden");
+}
+
+document.getElementById("personForm").onsubmit=e=>{
+ e.preventDefault();
+ const p={
+  id:editing||Date.now(),
+  name:document.getElementById("name").value.trim(),
+  group:document.getElementById("group").value,
+  number:document.getElementById("number").value,
+  birthday:document.getElementById("birthday").value,
+  club:document.getElementById("club").value,
+  hobby:document.getElementById("hobby").value,
+  notes:document.getElementById("notes").value
+ };
+ if(editing){
+  people=people.map(x=>x.id===editing?p:x);
+ }else{
+  people.push(p);
+ }
+ save();
+ closeEditor();
+ render();
+ showProfile(p.id);
+};
+
+function showProfile(id){
+ selected=id;
+ const p=people.find(x=>x.id===id);
+ if(!p)return;
+ document.getElementById("profile").classList.remove("hidden");
+ document.getElementById("editor").classList.add("hidden");
+ document.getElementById("avatar").textContent=p.name.charAt(0);
+ document.getElementById("pname").textContent=p.name;
+ const fields=[
+  ["所属",p.group],["出席番号",p.number],
+  ["誕生日",p.birthday],["部活",p.club],
+  ["趣味",p.hobby],["その他",p.notes]
+ ];
+ const details=document.getElementById("details");
+ details.replaceChildren();
+ fields.forEach(([label,value])=>{
+  if(!value)return;
+  const div=document.createElement("div");
+  div.className="info";
+  const a=document.createElement("span");
+  a.textContent=label;
+  const b=document.createElement("span");
+  b.textContent=value;
+  div.append(a,b);
+  details.append(div);
+ });
+}
+
+function editPerson(){
+ const p=people.find(x=>x.id===selected);
+ if(!p)return;
+ editing=p.id;
+ document.getElementById("formTitle").textContent="プロフィールを編集";
+ ["name","group","number","birthday","club","hobby","notes"]
+ .forEach(k=>document.getElementById(k).value=p[k]||"");
+ document.getElementById("editor").classList.remove("hidden");
+ document.getElementById("profile").classList.add("hidden");
+}
+
+function deletePerson(){
+ if(!confirm("この人の情報を削除しますか？"))return;
+ people=people.filter(p=>p.id!==selected);
+ save();
+ selected=null;
+ document.getElementById("profile").classList.add("hidden");
+ render();
+}
+render();
+</script>
+</body>
+</html>
