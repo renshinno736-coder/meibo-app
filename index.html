@@ -99,8 +99,6 @@ h2{font-size:18px;margin:22px 0 12px}
 <input id="number" placeholder="例：1番">
 <label>部活</label>
 <input id="club" placeholder="例：柔道部">
-<label>趣味</label>
-<input id="hobby" placeholder="例：ゲーム">
 <label>その他の情報</label>
 <textarea id="notes" rows="4" placeholder="自由に情報を入力"></textarea>
 <div class="row">
@@ -191,8 +189,7 @@ function showProfile(id){
  document.getElementById("pname").textContent=p.name;
  const fields=[
   ["所属",p.group],["出席番号",p.number],
-  ["部活",p.club],
-  ["趣味",p.hobby],["その他",p.notes]
+  ["部活",p.club],["その他",p.notes]
  ];
  const details=document.getElementById("details");
  details.replaceChildren();
