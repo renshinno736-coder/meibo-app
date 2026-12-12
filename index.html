@@ -97,8 +97,6 @@ h2{font-size:18px;margin:22px 0 12px}
 <input id="group" placeholder="例：1年1組">
 <label>出席番号</label>
 <input id="number" placeholder="例：1番">
-<label>誕生日</label>
-<input id="birthday" type="date">
 <label>部活</label>
 <input id="club" placeholder="例：柔道部">
 <label>趣味</label>
@@ -193,7 +191,7 @@ function showProfile(id){
  document.getElementById("pname").textContent=p.name;
  const fields=[
   ["所属",p.group],["出席番号",p.number],
-  ["誕生日",p.birthday],["部活",p.club],
+  ["部活",p.club],
   ["趣味",p.hobby],["その他",p.notes]
  ];
  const details=document.getElementById("details");
