@@ -1,0 +1,119 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画像QRメーカー</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:25px 18px;
+  font-family:Arial,sans-serif;
+  background:#eef4ff;color:#253451;
+  text-align:center;
+}
+.container{
+  max-width:430px;margin:auto;
+  background:white;padding:25px;
+  border-radius:22px;
+  box-shadow:0 5px 20px #0001;
+}
+h1{font-size:25px}
+p{color:#66758d}
+.upload{
+  display:block;padding:20px;
+  border:2px dashed #8ba9df;
+  border-radius:15px;
+  cursor:pointer;margin:20px 0;
+}
+button{
+  width:100%;padding:15px;
+  border:0;border-radius:12px;
+  background:#477be8;color:white;
+  font-size:16px;font-weight:bold;
+  margin-top:12px;
+}
+button:disabled{opacity:.4}
+#preview img{
+  max-width:100%;max-height:220px;
+  border-radius:12px;margin:10px 0;
+}
+#qrcode{
+  display:flex;justify-content:center;
+  margin:20px auto;
+}
+#qrcode img{max-width:100%}
+.small{font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>画像 QRメーカー</h1>
+<p>画像を選んでQRコードを作ろう！</p>
+
+<label class="upload">
+📷 画像を選択
+<input type="file" id="file" accept="image/*" hidden>
+</label>
+
+<div id="preview"></div>
+<div id="status"></div>
+
+<button id="make" disabled>QRコードを生成</button>
+
+<div id="qrcode"></div>
+
+<button id="save" disabled>QRコードを保存</button>
+<p class="small">
+※画像をQRコードで開くには、画像の公開URLが必要です。
+</p>
+</div>
+
+<script>
+const file = document.getElementById("file");
+const preview = document.getElementById("preview");
+const make = document.getElementById("make");
+const save = document.getElementById("save");
+const qr = document.getElementById("qrcode");
+const status = document.getElementById("status");
+
+let imageURL = "";
+
+file.addEventListener("change", () => {
+  const image = file.files[0];
+  if (!image) return;
+
+  if (imageURL) URL.revokeObjectURL(imageURL);
+  imageURL = URL.createObjectURL(image);
+
+  preview.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = imageURL;
+  preview.appendChild(img);
+
+  qr.innerHTML = "";
+  status.textContent =
+    "画像を選択しました。公開URLを用意してからQR化できます。";
+  make.disabled = true;
+  save.disabled = true;
+});
+
+make.addEventListener("click", () => {
+  status.textContent =
+    "画像の公開URLがまだありません。画像をネット上にアップロードする機能が必要です。";
+});
+
+save.addEventListener("click", () => {
+  const img = qr.querySelector("img");
+  if (!img) return;
+  const a = document.createElement("a");
+  a.href = img.src;
+  a.download = "image-qr.png";
+  a.click();
+});
+</script>
+</body>
+</html>
